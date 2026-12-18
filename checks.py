@@ -69,9 +69,17 @@ def main(a,s):
         ws=re.findall(r"[A-Za-zÀ-ÿ0-9&'\-]+",z)
         for i,w in enumerate(ws):
             if i==0 or not w[0].isupper() or w in ok or len(w)<3 or w.isdigit(): continue
-            if w.lower() not in TN: F.append(f"naam of begrip niet in uitspraak: {w}")
+            wl=w.lower()
+            if wl in TN: continue
+            # afgeleide bijvoeglijke naamwoorden (Amsterdamse, Noord-Hollandse): stam moet in de uitspraak staan
+            st=re.sub(r"(sche|se|s|e)$","",wl)
+            if len(st)>=6 and st in TN: continue
+            F.append(f"naam of begrip niet in uitspraak: {w}")
     # kort geding
     if ("kort geding" in TN or "voorzieningenrechter" in TN) and not re.search(r"voorlopig|kort geding",body,re.I): F.append("kort geding maar het bericht noemt niet dat het voorlopig is")
+    zz=re.split(r"(?<=[.!?])\s+",b)
+    for i in range(1,len(zz)):
+        if re.match(r"(Zij|Hij)\b",zz[i]) and re.search(r"rechter|hof\b|kamer|rechtbank",zz[i-1],re.I): F.append("mogelijk geslacht van de rechter aangenomen ('Zij/Hij' na een zin over de rechter): schrijf 'de rechter'")
     # onzekere hoeveelheden
     for w in ("ruim ","ongeveer ","circa ","zo'n ","bijna "):
         if re.search(r"\b"+w+r"(?:€\s*)?\d",body,re.I): F.append(f"afgeronde bedragen verboden ('{w.strip()} ...'): gebruik het exacte getal")
