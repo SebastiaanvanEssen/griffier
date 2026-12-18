@@ -40,16 +40,20 @@ if os.path.exists(f"{R}/OFFLINE"):
     w("index.html",page("Tijdelijk offline","<h1>Tijdelijk offline</h1><p>Deze site is tijdelijk niet beschikbaar.</p>",True));w("robots.txt","User-agent: *\nDisallow: /\n");print("OFFLINE-modus");raise SystemExit
 noindex=not(S["publiek"] and S["colofon_ingevuld"])
 arts=[]
+MAANDEN="januari februari maart april mei juni juli augustus september oktober november december".split()
+def nl(d):
+    try: y,m,dd=d.split("-"); return f"{int(dd)} {MAANDEN[int(m)-1]} {y}"
+    except Exception: return d
 for p in sorted(glob.glob(f"{R}/content/*.md")):
     fm,b=load(p)
     if fm.get("status")!="gepubliceerd": continue
     arts.append((fm,b))
-arts.sort(key=lambda x:x[0]["gepubliceerd_op"],reverse=True)
+arts.sort(key=lambda x:(x[0]["bron_gepubliceerd"],x[0]["uitspraakdatum"]),reverse=True)
 for fm,b in arts:
     slug=fm["slug"]; var=fm["variant"]
-    body=f'<p class="meta">{e(fm["instantie"])} · uitspraak {e(fm["uitspraakdatum"])} · gepubliceerd door de rechtbank {e(fm["bron_gepubliceerd"])} · bericht {e(fm["gepubliceerd_op"])}</p><h1>{e(fm["titel"])}</h1><p><span class="label">Automatisch gemaakt{" · beknopte weergave" if var=="A" else ""}</span></p>{md(b)}<p>Bron: <a href="{e(fm["bron_url"])}" rel="noopener">{e(fm["ecli"])}</a></p>'
+    body=f'<p class="meta">{e(fm["instantie"])} · uitspraak {nl(fm["uitspraakdatum"])} · gepubliceerd door de rechtbank {nl(fm["bron_gepubliceerd"])} · bericht op Griffier {nl(fm["gepubliceerd_op"])}</p><h1>{e(fm["titel"])}</h1><p><span class="label">Automatisch gemaakt{" · beknopte weergave" if var=="A" else ""}</span></p>{md(b)}<p>Bron: <a href="{e(fm["bron_url"])}" rel="noopener">{e(fm["ecli"])}</a></p>'
     w(f"{slug}/index.html",page(fm["titel"],body,noindex,f"/{slug}/",fm.get("samenvatting","")))
-li="".join(f'<li><a href="/{e(f["slug"])}/">{e(f["titel"])}</a> <span class="meta">{e(f["gepubliceerd_op"])} · {e(f["instantie"])}</span></li>' for f,_ in arts)
+li="".join(f'<li><a href="/{e(f["slug"])}/">{e(f["titel"])}</a> <span class="meta">uitspraak {nl(f["uitspraakdatum"])} · {e(f["instantie"])}</span></li>' for f,_ in arts)
 w("index.html",page("Uitspraken",f"<h1>Uitspraken</h1><p>{e(S['omschrijving'])}</p><ul>{li or '<li>Nog geen berichten.</li>'}</ul>",noindex,"/"))
 col=f"<h1>Colofon</h1><p><strong>Verantwoordelijke:</strong> {e(S['verantwoordelijke']) or 'nog niet ingevuld'}<br><strong>Contact:</strong> {e(S['contact']) or 'nog niet ingevuld'}</p><p>Berichten worden automatisch gemaakt uit uitspraken die zijn gepubliceerd op rechtspraak.nl en uit uitspraken van het Hof van Justitie van de EU. Elk bericht gaat door geautomatiseerde controles op bedragen, data, namen en herleidbaarheid. Er is geen redactionele controle vooraf. Berichten over zaken waarin natuurlijke personen voorkomen zijn beperkt tot een beknopte weergave zonder duiding.</p><p>Uitspraken zijn de officiele bron. Een bericht is geen juridisch advies.</p>"
 w("colofon/index.html",page("Colofon",col,noindex,"/colofon/"))

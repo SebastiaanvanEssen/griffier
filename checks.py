@@ -82,7 +82,12 @@ def main(a,s):
     for dd in dates(b):
         if dd not in sdates and dd!=(int(fm["gepubliceerd_op"][8:10]),int(fm["gepubliceerd_op"][5:7]),int(fm["gepubliceerd_op"][:4])) and dd!=(int(fm["bron_gepubliceerd"][8:10]),int(fm["bron_gepubliceerd"][5:7]),int(fm["bron_gepubliceerd"][:4])):
             F.append(f"datum niet in uitspraak: {dd[0]} {MND[dd[1]-1]} {dd[2]}")
-    for m in re.finditer(r"\b(\d{1,2}) ("+"|".join(MND)+r")\b(?! \d{4})",b,re.I): F.append(f"datum zonder jaartal: {m.group(0)} (altijd dag, maand en jaar noemen)")
+    allowed=set(sdates)|{(int(fm["gepubliceerd_op"][8:10]),int(fm["gepubliceerd_op"][5:7]),int(fm["gepubliceerd_op"][:4])),(int(fm["bron_gepubliceerd"][8:10]),int(fm["bron_gepubliceerd"][5:7]),int(fm["bron_gepubliceerd"][:4]))}
+    sy=int(sd[:4])
+    for m in re.finditer(r"\b(\d{1,2}) ("+"|".join(MND)+r")\b(?! \d{4})",b,re.I):
+        d0,mo=int(m.group(1)),[x.lower() for x in MND].index(m.group(2).lower())+1
+        jr={y for (dd0,mm0,y) in allowed if dd0==d0 and mm0==mo}
+        if len(jr)!=1 or not (jr<= {sy,sy+1}): F.append(f"datum zonder jaartal die niet eenduidig in de uitspraak staat: {m.group(0)}")
     # namen: hoofdletterwoorden die niet aan zinsbegin staan
     ok=set("Hof Hoge Raad Staat Nederland Nederlandse Europese Unie EU Rabobank Het De Een In Op Bij Volgens Dat Dit Er Ook Daarbij Daarvoor Maar Als Is Zijn Wwft IVR Bron ECLI Gerechtshof Rechtbank Voorlopig".split())
     zinnen=re.split(r"(?<=[.!?])\s+|\n",re.sub(r"[*|#\[\]()]"," ",body))
