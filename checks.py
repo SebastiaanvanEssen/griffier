@@ -14,6 +14,9 @@ def load(p):
     for l in m.group(1).split("\n"):
         k,_,v=l.partition(":");fm[k.strip()]=v.strip()
     return fm,m.group(2)
+NUM=re.compile(r"(?<![\w/])(?:(ruim|ongeveer|circa|zo'n|bijna|meer dan)\s+)?(?:€\s*)?(\d{1,3}(?:\.\d{3})+(?:,\d+)?|\d+,\d+|\d+)(?:\s*(miljard|miljoen|duizend)\b)?",re.I)
+def tofloat(x): return float(x.replace(".","").replace(",","."))
+LAND={"deense":"denemarken","franse":"frankrijk","japanse":"japan","amerikaanse":"verenigde staten","duitse":"duitsland","belgische":"belgië","spaanse":"spanje","italiaanse":"italië","britse":"verenigd koninkrijk","engelse":"engeland","chinese":"china","zweedse":"zweden","noorse":"noorwegen","poolse":"polen","ierse":"ierland","oostenrijkse":"oostenrijk","zwitserse":"zwitserland","canadese":"canada","russische":"rusland","turkse":"turkije"}
 def nrm(s): return re.sub(r"\s+"," ",s.lower())
 def nums(t):
     out=set()
@@ -50,13 +53,31 @@ def main(a,s):
     pm=PERS.findall(T); pw=PERSWOORD.findall(T)
     if fm.get("rechtsgebied")=="straf" and (pm or pw): F.append("strafzaak met natuurlijke persoon: nooit publiceren")
     if (pm or pw) and fm.get("variant")!="A": F.append(f"natuurlijke persoon in de uitspraak ({', '.join(sorted(set(pm+pw))[:4])}): alleen variant A toegestaan")
-    for t in ("minderjarig","vreemdeling","asiel","zedelijk","ontucht","huiselijk"):
-        if t in TN: F.append(f"uitgesloten onderwerp in brontekst: {t}")
-    # bedragen en getallen
+    for t,n in (("minderjarig",3),("vreemdeling",3),("asiel",3),("zedelijk",1),("ontucht",1),("huiselijk",1)):
+        if TN.count(t)>=n: F.append(f"uitgesloten onderwerp in brontekst: {t} ({TN.count(t)}x)")
+    # bedragen en getallen (exact, of bij benadering met voorzetsel als de brontekst het getal zo bevestigt)
     body=fm["titel"]+" "+b
-    srcnums={re.sub(r"[.,]","",n) for n in nums(T)}|{n for n in nums(T)}
-    for n in nums(body):
-        if n not in srcnums and re.sub(r"[.,]","",n) not in srcnums: F.append(f"getal niet in uitspraak: {n}")
+    srcf=set(); srcs=set()
+    for m in NUM.finditer(T):
+        srcs.add(m.group(2)); srcs.add(re.sub(r"[.,]","",m.group(2))); srcf.add(tofloat(m.group(2)))
+    MULT={"miljard":1e9,"miljoen":1e6,"duizend":1e3}
+    for m in NUM.finditer(body):
+        q,raw,mu=(m.group(1) or "").lower(),m.group(2),m.group(3)
+        digits=re.sub(r"\D","",raw)
+        if not mu and not q and len(digits)<3 and "," not in raw and "." not in raw: continue
+        exact= raw in srcs or re.sub(r"[.,]","",raw) in srcs
+        v=tofloat(raw)*(MULT[mu] if mu else 1)
+        if not q and not mu:
+            if not exact: F.append(f"getal niet in uitspraak: {raw}")
+            continue
+        if q and not mu and exact: F.append(f"'{q}' vóór een bedrag dat exact in de uitspraak staat: gebruik het exacte getal ({raw})"); continue
+        dec=len(raw.split(",")[1]) if "," in raw else 0
+        if mu: tol=MULT[mu]*0.5*10**(-dec)
+        elif q.startswith("ruim") or q.startswith("meer"): tol=None
+        else: tol=0.05*v
+        if tol is None: ok=any(v<=x<=1.05*v and x!=v for x in srcf)
+        else: ok=any(abs(x-v)<=tol for x in srcf)
+        if not ok: F.append(f"bedrag niet in uitspraak, ook niet bij benadering: {(q+' ') if q else ''}{raw}{(' '+mu) if mu else ''}")
     sdates=src_dates(T)|{(int(sd[8:10]),int(sd[5:7]),int(sd[:4]))}
     for dd in dates(b):
         if dd not in sdates and dd!=(int(fm["gepubliceerd_op"][8:10]),int(fm["gepubliceerd_op"][5:7]),int(fm["gepubliceerd_op"][:4])) and dd!=(int(fm["bron_gepubliceerd"][8:10]),int(fm["bron_gepubliceerd"][5:7]),int(fm["bron_gepubliceerd"][:4])):
@@ -66,11 +87,16 @@ def main(a,s):
     ok=set("Hof Hoge Raad Staat Nederland Nederlandse Europese Unie EU Rabobank Het De Een In Op Bij Volgens Dat Dit Er Ook Daarbij Daarvoor Maar Als Is Zijn Wwft IVR Bron ECLI Gerechtshof Rechtbank Voorlopig".split())
     zinnen=re.split(r"(?<=[.!?])\s+|\n",re.sub(r"[*|#\[\]()]"," ",body))
     for z in zinnen:
-        ws=re.findall(r"[A-Za-zÀ-ÿ0-9&'\-]+",z)
+        ws=[]
+        for t0 in re.findall(r"[A-Za-zÀ-ÿ0-9&'\-]+",z):
+            ps=[x for x in t0.split("-") if x]
+            ws.append(ps[0]) if ps else None
+            ws+=ps[1:]
         for i,w in enumerate(ws):
             if i==0 or not w[0].isupper() or w in ok or len(w)<3 or w.isdigit(): continue
             wl=w.lower()
             if wl in TN: continue
+            if wl in LAND and LAND[wl] in TN: continue
             # afgeleide bijvoeglijke naamwoorden (Amsterdamse, Noord-Hollandse): stam moet in de uitspraak staan
             st=re.sub(r"(sche|se|s|e)$","",wl)
             if len(st)>=6 and st in TN: continue
@@ -81,8 +107,6 @@ def main(a,s):
     for i in range(1,len(zz)):
         if re.match(r"(Zij|Hij)\b",zz[i]) and re.search(r"rechter|hof\b|kamer|rechtbank",zz[i-1],re.I): F.append("mogelijk geslacht van de rechter aangenomen ('Zij/Hij' na een zin over de rechter): schrijf 'de rechter'")
     # onzekere hoeveelheden
-    for w in ("ruim ","ongeveer ","circa ","zo'n ","bijna "):
-        if re.search(r"\b"+w+r"(?:€\s*)?\d",body,re.I): F.append(f"afgeronde bedragen verboden ('{w.strip()} ...'): gebruik het exacte getal")
     if len(F)==0 and fm.get("variant")=="A" and len(b.split())>260: F.append("variant A is te lang (max ~260 woorden)")
     return sorted(set(F))
 if __name__=="__main__":
