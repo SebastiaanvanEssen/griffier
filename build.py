@@ -28,6 +28,13 @@ main li .meta{display:block;margin-top:.15rem}
 .label{display:inline-block;background:var(--chip);border-left:3px solid var(--brass);padding:.15rem .6rem;font:600 .72rem system-ui,sans-serif;letter-spacing:.04em;color:var(--muted)}
 table{border-collapse:collapse;width:100%}td,th{border:1px solid var(--rule);padding:.35rem .6rem;font:14px system-ui,sans-serif;text-align:left}
 footer{margin-top:3.5rem;border-top:3px double var(--rule);padding-top:1rem;font:.82rem/1.6 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--muted)}
+.hero{position:relative;overflow:hidden;border-radius:10px;background:linear-gradient(135deg,var(--navy),#071b2c);height:11rem;margin:0 0 1.4rem}
+.hero>svg{position:absolute;inset:0;width:100%;height:100%}
+.herotxt{position:absolute;left:1.2rem;top:1.1rem;display:flex;gap:.8rem;align-items:center;color:#fff;font:700 .78rem/1.35 system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase}
+.herotxt small{font-weight:500;letter-spacing:.06em;text-transform:none;font-size:.9rem;opacity:.85}
+.foto{margin:0 0 1.4rem}.foto img{width:100%;height:auto;border-radius:10px;display:block}.credit{font:.72rem system-ui,sans-serif;color:var(--muted);margin-top:.3rem}
+main li{display:flex;gap:.9rem;align-items:flex-start}
+.thumb{flex:none;width:2.6rem;height:2.6rem;border-radius:8px;background:var(--navy);display:flex;align-items:center;justify-content:center;margin-top:.15rem}
 @media(max-width:34rem){body{font-size:17px}.tag{display:none}h1{font-size:1.65rem}.word{font-size:1.7rem}}"""
 def page(titel,body,noindex,canon="",desc=""):
     robots='<meta name="robots" content="noindex,nofollow">' if noindex else ""
@@ -60,6 +67,27 @@ if os.path.exists(D): shutil.rmtree(D)
 os.makedirs(D)
 if os.path.exists(f"{R}/OFFLINE"):
     w("index.html",page("Tijdelijk offline","<h1>Tijdelijk offline</h1><p>Deze site is tijdelijk niet beschikbaar.</p>",True));w("robots.txt","User-agent: *\nDisallow: /\n");print("OFFLINE-modus");raise SystemExit
+
+import hashlib
+ICON={"civiel":'<path d="M12 3v17M6 20h12M4 7h16M4 7l-2.5 6a3 3 0 0 0 5 0zM20 7l-2.5 6a3 3 0 0 0 5 0z"/>',"bestuur":'<path d="M3 10l9-6 9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18"/>',"straf":'<path d="M13.5 4.5l6 6-3 3-6-6zM12 12L4 20M3 21h9"/>'}
+GEBIED={"civiel":"Civiel recht","bestuur":"Bestuursrecht","straf":"Strafrecht"}
+def icon(g,sz,col="#fff"): return f'<svg viewBox="0 0 24 24" width="{sz}" height="{sz}" fill="none" stroke="{col}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{ICON.get(g,ICON["civiel"])}</svg>'
+def bars(slug):
+    h=hashlib.md5(slug.encode()).digest(); n=14; out=""
+    for i in range(n):
+        v=30+(h[i]%70)+i*4; v=min(v,150); out+=f'<rect x="{20+i*52}" y="{190-v}" width="34" height="{v}" rx="3" fill="#fff" fill-opacity="{.05+.012*i:.3f}"/>'
+    return out
+def hero(fm):
+    g=fm.get("rechtsgebied","civiel"); foto=BEELDEN.get(fm["instantie"])
+    if foto:
+        c=f'<figcaption class="credit">Foto: {e(foto["auteur"])}, <a href="{e(foto["bron"])}" rel="noopener">{e(foto["licentie"])}</a></figcaption>'
+        return f'<figure class="foto"><img src="/beeld/{e(foto["bestand"])}" alt="{e(foto["alt"])}" loading="lazy">{c}</figure>'
+    return f'<div class="hero"><svg viewBox="0 0 760 190" preserveAspectRatio="xMidYMax slice" aria-hidden="true">{bars(fm["slug"])}<rect x="0" y="186" width="760" height="4" fill="var(--brass)"/></svg><div class="herotxt">{icon(g,34)}<span>{GEBIED.get(g,"")}<br><small>{e(fm["instantie"])}</small></span></div></div>'
+def thumb(fm):
+    g=fm.get("rechtsgebied","civiel"); return f'<span class="thumb">{icon(g,24)}</span>'
+BEELDEN={}
+if os.path.exists(f"{R}/beelden.json"): BEELDEN=json.load(open(f"{R}/beelden.json",encoding="utf8"))
+if os.path.isdir(f"{R}/beeld"): shutil.copytree(f"{R}/beeld",f"{D}/beeld")
 noindex=not(S["publiek"] and S["colofon_ingevuld"])
 arts=[]
 MAANDEN="januari februari maart april mei juni juli augustus september oktober november december".split()
@@ -78,9 +106,9 @@ for p in sorted(glob.glob(f"{R}/content/*.md")):
 arts.sort(key=lambda x:(x[0]["uitspraakdatum"],x[0]["bron_gepubliceerd"]),reverse=True)
 for fm,b in arts:
     slug=fm["slug"]; var=fm["variant"]
-    body=f'<p class="meta">{e(fm["instantie"])} · uitspraak {nl(fm["uitspraakdatum"])} · gepubliceerd door de rechtbank {nl(fm["bron_gepubliceerd"])} · bericht op Griffier {nl(fm["gepubliceerd_op"])}</p><h1>{e(fm["titel"])}</h1><p><span class="label">Automatisch gemaakt{" · beknopte weergave" if var=="A" else ""}</span></p>{md(b)}<p>Bron: <a href="{e(fm["bron_url"])}" rel="noopener">{e(fm["ecli"])}</a></p>'
+    body=f'<p class="meta">{e(fm["instantie"])} · uitspraak {nl(fm["uitspraakdatum"])} · gepubliceerd door de rechtbank {nl(fm["bron_gepubliceerd"])} · bericht op Griffier {nl(fm["gepubliceerd_op"])}</p>{hero(fm)}<h1>{e(fm["titel"])}</h1><p><span class="label">Automatisch gemaakt{" · beknopte weergave" if var=="A" else ""}</span></p>{md(b)}<p>Bron: <a href="{e(fm["bron_url"])}" rel="noopener">{e(fm["ecli"])}</a></p>'
     w(f"{slug}/index.html",page(fm["titel"],body,noindex,f"/{slug}/",fm.get("samenvatting","")))
-def _item(f): return f'<li><a href="/{e(f["slug"])}/">{e(f["titel"])}</a> <span class="meta">uitspraak {nl(f["uitspraakdatum"])} · {e(f["instantie"])}</span></li>'
+def _item(f): return f'<li>{thumb(f)}<div><a href="/{e(f["slug"])}/">{e(f["titel"])}</a> <span class="meta">uitspraak {nl(f["uitspraakdatum"])} · {e(f["instantie"])}</span></div></li>'
 def maandkop(d):
     try: y,m,_=d.split("-"); return f"{MAANDEN[int(m)-1].capitalize()} {y}"
     except Exception: return "Onbekende datum"
