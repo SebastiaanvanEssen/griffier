@@ -9,6 +9,7 @@ bron_url: https://uitspraken.rechtspraak.nl/details?id=ECLI:NL:RBROT:2026:14701
 gepubliceerd_op: 2026-12-18
 variant: A
 rechtsgebied: civiel
+backfill: true
 status: gepubliceerd
 samenvatting: De kantonrechter in Rotterdam heeft de arbeidsovereenkomst met een 74-jarige werknemer ontbonden per 1 december 2026.
 ---

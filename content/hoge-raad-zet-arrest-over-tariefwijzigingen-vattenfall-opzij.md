@@ -9,6 +9,7 @@ bron_url: https://uitspraken.rechtspraak.nl/details?id=ECLI:NL:HR:2026:2059
 gepubliceerd_op: 2026-12-18
 variant: A
 rechtsgebied: civiel
+backfill: true
 status: gepubliceerd
 samenvatting: De Hoge Raad heeft een arrest van het Amsterdamse hof vernietigd waarin het beding van Vattenfall om variabele energietarieven eenzijdig te wijzigen oneerlijk werd bevonden.
 ---

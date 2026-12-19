@@ -27,3 +27,9 @@ Deze poort is deterministisch en vangt vooral feitelijke afwijkingen. Een tweede
 3. DNS van griffier.eu naar Vercel.
 4. Colofon invullen in `site.json` (verantwoordelijke en contactadres).
 5. Dagelijkse taak uitbreiden met: schrijven van het artikel met frontmatter, poort draaien, tweede beoordeling, en alleen bij slagen een commit in `content/`.
+
+## Dagelijkse automatische plaatsing
+Het dagelijkse taakje (Claude, werkdagen 06:47) schrijft conceptberichten en roept per bericht `python3 -I publiceer.py <concept.md>` aan.
+Dat script haalt de metadata zelf uit de bron, draait `checks.py` (de poort) en schrijft alleen bij slagen naar `content/` en `bronnen/`.
+`build.py` draait de poort bij elke bouw opnieuw en laat berichten die niet slagen weg (fail-closed).
+Noodknop: een bestand `OFFLINE` in de root.

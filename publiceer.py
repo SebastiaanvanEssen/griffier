@@ -1,0 +1,64 @@
+#!/usr/bin/env python3
+"""Zet één concept-bericht om in een Griffier-bericht en laat het door de poort lopen.
+Gebruik: python3 -I publiceer.py <concept.md>
+Het concept bevat alleen frontmatter met: titel, ecli, variant (A of B). Daaronder de tekst van het bericht.
+Alle andere metadata (instantie, datums, bron-url) haalt dit script zelf uit de bron bij rechtspraak.nl.
+Geslaagd: schrijft content/<slug>.md en bronnen/<slug>.json en meldt OK (exit 0). Afgekeurd: schrijft niets, toont redenen (exit 1)."""
+import sys,re,os,json,unicodedata,urllib.request,urllib.parse,datetime as dt
+import xml.etree.ElementTree as ET
+from zoneinfo import ZoneInfo
+R=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,R)
+import checks
+B="https://data.rechtspraak.nl";RS="{http://www.rechtspraak.nl/schema/rechtspraak-1.0}"
+def get(u): return urllib.request.urlopen(urllib.request.Request(u,headers={"User-Agent":"griffier/1.0"}),timeout=90).read()
+def txt(e): return " ".join("".join(e.itertext()).split()) if e is not None else ""
+def slug(s):
+    s=unicodedata.normalize("NFKD",s).encode("ascii","ignore").decode().lower()
+    return re.sub(r"[^a-z0-9]+","-",s).strip("-")[:70]
+def bron(ecli):
+    root=ET.fromstring(get(f"{B}/uitspraken/content?id={urllib.parse.quote(ecli)}"))
+    u=next(root.iter(RS+"uitspraak"),None)
+    if u is None: u=next(root.iter(RS+"conclusie"),None)
+    f=lambda n: next((x.text for x in root.iter() if x.tag.endswith("}"+n) and x.text),"")
+    sub=" ".join(x.text for x in root.iter() if x.tag.endswith("}subject") and x.text)
+    return {"ecli":ecli,"uitspraakdatum":f("date"),"issued":f("issued"),"instantie":f("creator"),"rechtsgebied":sub,"tekst":txt(u)}
+def main(p):
+    t=open(p,encoding="utf8").read(); m=re.match(r"---\n(.*?)\n---\n(.*)",t,re.S)
+    if not m: print("AFGEKEURD: concept mist frontmatter"); return 1
+    c={}
+    for l in m.group(1).split("\n"):
+        k,_,v=l.partition(":"); c[k.strip()]=v.strip()
+    tekst=m.group(2).strip(); ecli=c.get("ecli",""); titel=c.get("titel","")
+    if not re.fullmatch(r"ECLI:NL:[A-Z]+:\d{4}:\d+",ecli) or not titel or c.get("variant") not in ("A","B") or not tekst:
+        print("AFGEKEURD: concept mist een geldige ecli, titel, variant (A/B) of tekst"); return 1
+    for f in os.listdir(f"{R}/content"):
+        if f.endswith(".md") and re.search(r"^ecli: "+re.escape(ecli)+"$",open(f"{R}/content/{f}",encoding="utf8").read(),re.M):
+            print(f"OVERGESLAGEN: {ecli} staat al op de site"); return 2
+    s=bron(ecli)
+    if not s["tekst"]: print("AFGEKEURD: brontekst niet beschikbaar"); return 1
+    sub=s["rechtsgebied"]; rg="straf" if re.search(r"strafrecht",sub,re.I) else ("bestuur" if re.search(r"bestuursrecht|belasting",sub,re.I) else "civiel")
+    sl=slug(titel); vandaag=dt.datetime.now(ZoneInfo("Europe/Amsterdam")).date().isoformat()
+    eerste=re.split(r"(?<=[.!?])\s",tekst)[0].replace("\n"," ")
+    fm=f"""---
+titel: {titel}
+slug: {sl}
+ecli: {ecli}
+instantie: {s['instantie'] or 'Rechtbank'}
+uitspraakdatum: {s['uitspraakdatum']}
+bron_gepubliceerd: {s['issued'] or s['uitspraakdatum']}
+bron_url: https://uitspraken.rechtspraak.nl/details?id={ecli}
+gepubliceerd_op: {vandaag}
+variant: {c['variant']}
+rechtsgebied: {rg}
+status: gepubliceerd
+samenvatting: {eerste[:200]}
+---
+"""
+    tmp=f"/tmp/griffier-{sl}"; os.makedirs(tmp,exist_ok=True)
+    open(f"{tmp}/a.md","w",encoding="utf8").write(fm+tekst+"\n"); json.dump([s],open(f"{tmp}/b.json","w",encoding="utf8"),ensure_ascii=False)
+    F=checks.main(f"{tmp}/a.md",f"{tmp}/b.json")
+    if F:
+        print("AFGEKEURD:"); [print(" -",x) for x in F]; return 1
+    open(f"{R}/content/{sl}.md","w",encoding="utf8").write(fm+tekst+"\n"); json.dump([s],open(f"{R}/bronnen/{sl}.json","w",encoding="utf8"),ensure_ascii=False)
+    print(f"OK: {sl} gepubliceerd in content/ (nog committen en pushen)"); return 0
+if __name__=="__main__": sys.exit(main(sys.argv[1]))

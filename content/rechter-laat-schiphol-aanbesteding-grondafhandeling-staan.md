@@ -9,6 +9,7 @@ bron_url: https://uitspraken.rechtspraak.nl/details?id=ECLI:NL:RBDHA:2026:27258
 gepubliceerd_op: 2026-12-18
 variant: B
 rechtsgebied: civiel
+backfill: true
 status: gepubliceerd
 samenvatting: De voorzieningenrechter in Den Haag heeft de gunning van de grondafhandeling op Schiphol in stand gelaten.
 ---

@@ -9,6 +9,7 @@ bron_url: https://uitspraken.rechtspraak.nl/details?id=ECLI:NL:RBROT:2026:16081
 gepubliceerd_op: 2026-12-18
 variant: B
 rechtsgebied: civiel
+backfill: true
 status: gepubliceerd
 samenvatting: De voorzieningenrechter in Rotterdam heeft KPN bevolen de toegang van haar klanten tot de boekenplatforms Z-Library en Oceanofpdf te blokkeren.
 ---

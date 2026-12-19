@@ -48,6 +48,9 @@ def main(a,s):
         if fd!=sd: F.append(f"uitspraakdatum in bericht ({fd}) wijkt af van bron ({sd})")
         pub=dt.date.fromisoformat(fm["bron_gepubliceerd"])
         if (pub-d).days>28: F.append(f"uitspraak is {(pub-d).days} dagen ouder dan publicatie: geen nieuws meer")
+        if fm.get("backfill")!="true":
+            op=dt.date.fromisoformat(fm["gepubliceerd_op"])
+            if (op-d).days>28: F.append(f"uitspraak is {(op-d).days} dagen oud op de dag van plaatsing: geen nieuws meer")
     except Exception as ex: F.append(f"datumcontrole mislukt: {ex}")
     # variantregel
     pm=PERS.findall(T); pw=PERSWOORD.findall(T)
@@ -55,6 +58,15 @@ def main(a,s):
     if (pm or pw) and fm.get("variant")!="A": F.append(f"natuurlijke persoon in de uitspraak ({', '.join(sorted(set(pm+pw))[:4])}): alleen variant A toegestaan")
     for t,n in (("minderjarig",3),("vreemdeling",3),("asiel",3),("zedelijk",1),("ontucht",1),("huiselijk",1)):
         if TN.count(t)>=n: F.append(f"uitgesloten onderwerp in brontekst: {t} ({TN.count(t)}x)")
+    # geen nota's, plaatshouders of relatieve tijdsaanduidingen
+    if re.search(r"[\[\]]",b): F.append("blokhaken in de tekst: nota's of plaatshouders horen niet in een bericht")
+    for m in re.finditer(r"\b(deze week|vorige week|afgelopen week|vandaag|gisteren|eergisteren|morgen|vanochtend|vanmiddag|vanavond|zojuist|onlangs|deze maand|vorige maand|dit jaar)\b",b,re.I): F.append(f"relatieve tijdsaanduiding niet toegestaan: {m.group(0)}")
+    WD=["maandag","dinsdag","woensdag","donderdag","vrijdag","zaterdag","zondag"]
+    try:
+        okd={d.weekday(),dt.date.fromisoformat(fm["bron_gepubliceerd"]).weekday()}
+        for m in re.finditer(r"\b("+"|".join(WD)+r")\b",b,re.I):
+            if WD.index(m.group(1).lower()) not in okd: F.append(f"weekdag klopt niet met uitspraak- of publicatiedatum: {m.group(1)}")
+    except Exception: pass
     # bedragen en getallen (exact, of bij benadering met voorzetsel als de brontekst het getal zo bevestigt)
     body=fm["titel"]+" "+b
     srcf=set(); srcs=set()

@@ -9,6 +9,7 @@ bron_url: https://uitspraken.rechtspraak.nl/details?id=ECLI:NL:RBZWB:2026:11633
 gepubliceerd_op: 2026-12-18
 variant: A
 rechtsgebied: civiel
+backfill: true
 status: gepubliceerd
 samenvatting: Een werknemer met een contract voor bepaalde tijd vulde in het personeelssysteem een einddatum "op eigen verzoek" in.
 ---

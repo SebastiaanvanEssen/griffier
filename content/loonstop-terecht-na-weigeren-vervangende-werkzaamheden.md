@@ -9,6 +9,7 @@ bron_url: https://uitspraken.rechtspraak.nl/details?id=ECLI:NL:RBROT:2026:13920
 gepubliceerd_op: 2026-12-18
 variant: A
 rechtsgebied: civiel
+backfill: true
 status: gepubliceerd
 samenvatting: Een zieke verkoopadviseur weigerde vervangende werkzaamheden uit te voeren voordat een arbeidsdeskundig onderzoek was gedaan.
 ---

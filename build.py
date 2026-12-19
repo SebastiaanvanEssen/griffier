@@ -3,8 +3,8 @@
 Gebruik: python3 build.py   -> schrijft dist/
 Noodknop: bestand OFFLINE in de root -> alleen een onderhoudspagina.
 Beveiliging: publiceren (indexeerbaar) kan pas als site.json colofon_ingevuld=true heeft."""
-import json,html,re,os,shutil,datetime as dt,glob
-R=os.path.dirname(os.path.abspath(__file__)); S=json.load(open(f"{R}/site.json",encoding="utf8"))
+import json,html,re,os,sys,shutil,datetime as dt,glob
+R=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,R); S=json.load(open(f"{R}/site.json",encoding="utf8"))
 D=f"{R}/dist"; e=html.escape
 CSS="body{font:18px/1.6 Georgia,serif;max-width:42rem;margin:2rem auto;padding:0 1rem;color:#1a1a1a}h1,h2{line-height:1.2}a{color:#0a4a8a}.meta{color:#555;font:14px system-ui}.label{display:inline-block;background:#eef;border:1px solid #99c;border-radius:4px;padding:.1rem .5rem;font:13px system-ui}table{border-collapse:collapse}td,th{border:1px solid #ccc;padding:.3rem .6rem;font:14px system-ui}footer{margin-top:3rem;border-top:1px solid #ccc;padding-top:1rem;font:14px system-ui;color:#555}"
 def page(titel,body,noindex,canon="",desc=""):
@@ -47,6 +47,11 @@ def nl(d):
 for p in sorted(glob.glob(f"{R}/content/*.md")):
     fm,b=load(p)
     if fm.get("status")!="gepubliceerd": continue
+    # fail-closed: alleen berichten die (opnieuw) door de poort komen worden gebouwd
+    import checks as _c
+    try: _f=_c.main(p,f"{R}/bronnen/{os.path.basename(p)[:-3]}.json")
+    except Exception as _e: _f=[f"poort kon niet draaien: {_e}"]
+    if _f: print(f"GEBLOKKEERD door poort: {os.path.basename(p)}: {'; '.join(_f)[:200]}"); continue
     arts.append((fm,b))
 arts.sort(key=lambda x:(x[0]["bron_gepubliceerd"],x[0]["uitspraakdatum"]),reverse=True)
 for fm,b in arts:
