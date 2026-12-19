@@ -9,6 +9,7 @@ bron_url: https://uitspraken.rechtspraak.nl/details?id=ECLI:NL:RBGEL:2026:9821
 gepubliceerd_op: 2026-12-16
 variant: A
 rechtsgebied: civiel
+prioriteit: 4
 status: gepubliceerd
 samenvatting: Nexperia China mag het bewijsbeslag bij zijn Nederlandse moederbedrijf voortzetten.
 ---

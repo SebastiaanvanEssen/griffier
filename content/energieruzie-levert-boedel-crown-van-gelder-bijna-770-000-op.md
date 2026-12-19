@@ -9,6 +9,7 @@ bron_url: https://uitspraken.rechtspraak.nl/details?id=ECLI:NL:RBNHO:2026:17630
 gepubliceerd_op: 2026-12-16
 variant: B
 rechtsgebied: civiel
+prioriteit: 3
 status: gepubliceerd
 samenvatting: Het Amerikaanse EPAC moet de curatoren van papierfabriek Crown Van Gelder € 769.519,58 plus handelsrente betalen voor geleverd papier.
 ---

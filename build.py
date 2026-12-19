@@ -32,7 +32,7 @@ footer{margin-top:3.5rem;border-top:3px double var(--rule);padding-top:1rem;font
 .hero>svg{position:absolute;inset:0;width:100%;height:100%}
 .herotxt{position:absolute;left:1.2rem;top:1.1rem;display:flex;gap:.8rem;align-items:center;color:#fff;font:700 .78rem/1.35 system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase}
 .herotxt small{font-weight:500;letter-spacing:.06em;text-transform:none;font-size:.9rem;opacity:.85}
-.foto{margin:0 0 1.4rem}.foto img{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:10px;display:block}.foto.contain img{object-fit:contain;background:#f4efd2}.credit{font:.72rem system-ui,sans-serif;color:var(--muted);margin-top:.3rem}
+.foto{margin:0 0 1.4rem}.foto img{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:10px;display:block}.foto.contain img{object-fit:contain;background:#f4efd2}.cover{margin:0 0 2.2rem}.cover .hero,.cover .foto{margin:0 0 .4rem}.coverimg{display:block}h2.covertitel{font:700 1.7rem/1.2 "Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;text-transform:none;letter-spacing:-.01em;border:0;padding:0;margin:.3rem 0 .5rem;color:var(--ink)}h2.covertitel a{color:var(--ink);text-decoration:none}h2.covertitel a:hover{text-decoration:underline}.coverintro{margin:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.credit{font:.72rem system-ui,sans-serif;color:var(--muted);margin-top:.3rem}
 main li{display:flex;gap:.9rem;align-items:flex-start}
 .thumb{flex:none;width:2.6rem;height:2.6rem;border-radius:8px;background:var(--navy);display:flex;align-items:center;justify-content:center;margin-top:.15rem}
 @media(max-width:34rem){body{font-size:17px}.tag{display:none}h1{font-size:1.65rem}.word{font-size:1.7rem}}"""
@@ -77,12 +77,15 @@ def bars(slug):
     for i in range(n):
         v=30+(h[i]%70)+i*4; v=min(v,150); out+=f'<rect x="{20+i*52}" y="{190-v}" width="34" height="{v}" rx="3" fill="#fff" fill-opacity="{.05+.012*i:.3f}"/>'
     return out
-def hero(fm):
+def hero(fm,credit=True):
     g=fm.get("rechtsgebied","civiel"); foto=BEELDEN.get(fm["instantie"])
     if foto:
         c=f'<figcaption class="credit">{e(foto.get("label","Foto"))}: {e(foto["auteur"])}, <a href="{e(foto["bron"])}" rel="noopener">{e(foto["licentie"])}</a></figcaption>'
-        return f'<figure class="foto{" contain" if foto.get("contain") else ""}"><img src="/beeld/{e(foto["bestand"])}" alt="{e(foto["alt"])}">{c}</figure>'
+        return f'<figure class="foto{" contain" if foto.get("contain") else ""}"><img src="/beeld/{e(foto["bestand"])}" alt="{e(foto["alt"])}">{c if credit else ""}</figure>'
     return f'<div class="hero"><svg viewBox="0 0 760 190" preserveAspectRatio="xMidYMax slice" aria-hidden="true">{bars(fm["slug"])}<rect x="0" y="186" width="760" height="4" fill="var(--brass)"/></svg><div class="herotxt">{icon(g,34)}<span>{GEBIED.get(g,"")}<br><small>{e(fm["instantie"])}</small></span></div></div>'
+def credit_line(fm):
+    foto=BEELDEN.get(fm["instantie"])
+    return f'<p class="credit">{e(foto.get("label","Foto"))}: {e(foto["auteur"])}, <a href="{e(foto["bron"])}" rel="noopener">{e(foto["licentie"])}</a></p>' if foto else ""
 def thumb(fm):
     g=fm.get("rechtsgebied","civiel"); return f'<span class="thumb">{icon(g,24)}</span>'
 BEELDEN={}
@@ -111,6 +114,21 @@ for fm,b in arts:
     bronlabel="ACM-publicatie (besluit van de toezichthouder, geen rechterlijke uitspraak; bezwaar of beroep kan mogelijk zijn)" if acm else fm["ecli"]
     body=f'<p class="meta">{metaregel}</p>{hero(fm)}<h1>{e(fm["titel"])}</h1><p><span class="label">Automatisch gemaakt{" · beknopte weergave" if var=="A" else ""}</span></p>{md(b)}<p>Bron: <a href="{e(fm["bron_url"])}" rel="noopener">{e(bronlabel if not acm else "acm.nl")}</a>{" — "+e(bronlabel) if acm else ""}</p>'
     w(f"{slug}/index.html",page(fm["titel"],body,noindex,f"/{slug}/",fm.get("samenvatting","")))
+def kies_uitgelicht(arts):
+    """Meest recente nieuws (laatste publicatiedatum van de bron); bij meerdere gegadigden telt de prioriteit (1-5, door de gatekeeper-schrijver gezet), daarna de uitspraakdatum."""
+    top=max(f["bron_gepubliceerd"] for f,_ in arts)
+    cand=[(f,t) for f,t in arts if f["bron_gepubliceerd"]==top]
+    def pr(f):
+        try: return int(f.get("prioriteit","0"))
+        except ValueError: return 0
+    return max(cand,key=lambda x:(pr(x[0]),x[0]["uitspraakdatum"]))
+def cover(arts):
+    if not arts: return ""
+    f,t=kies_uitgelicht(arts)
+    eerste=next((p for p in t.split("\n") if p.strip() and not p.startswith(("|","#"))),"")
+    eerste=re.sub(r"\*\*(.+?)\*\*",r"\1",re.sub(r"\[(.+?)\]\(https?://[^)\s]+\)",r"\1",eerste))
+    u=f"/{e(f['slug'])}/"
+    return f'<section class="cover" aria-label="Uitgelicht"><a class="coverimg" href="{u}" tabindex="-1" aria-hidden="true">{hero(f,False)}</a>{credit_line(f)}<p class="meta">Uitgelicht · {e(f["instantie"])} · {nl(f["bron_gepubliceerd"])}</p><h2 class="covertitel"><a href="{u}">{e(f["titel"])}</a></h2><p class="coverintro">{e(eerste)}</p></section>'
 def _item(f): return f'<li>{thumb(f)}<div><a href="/{e(f["slug"])}/">{e(f["titel"])}</a> <span class="meta">{"publicatie" if f["ecli"].startswith("ACM:") else "uitspraak"} {nl(f["uitspraakdatum"])} · {e(f["instantie"])}</span></div></li>'
 def maandkop(d):
     try: y,m,_=d.split("-"); return f"{MAANDEN[int(m)-1].capitalize()} {y}"
@@ -123,7 +141,7 @@ for f,_ in arts:
         li+=f"<h2>{e(k)}</h2><ul>";_kop=k;_open=True
     li+=_item(f)
 if _open: li+="</ul>"
-w("index.html",page("Uitspraken",f"<h1>Uitspraken</h1><p>{e(S['omschrijving'])}</p><p class='meta'>Griffier leest rechtspraak zoals een financiële krant dat doet: welke uitspraak raakt geld, bedrijven, markten of overheidsbeleid? Denk aan grote bedragen, bekende of grote organisaties, en uitspraken die duidelijk maken hoe een rechter een lastige rechtsvraag beantwoordt. Gewone zaken zonder dat economische gewicht blijven buiten beeld. Er wordt gekeken naar civiele zaken, bestuursrecht (waaronder belasting) en strafrecht.</p>{li or '<p>Nog geen berichten.</p>'}",noindex,"/"))
+w("index.html",page("Uitspraken",f"{cover(arts)}<h1>Uitspraken</h1><p>{e(S['omschrijving'])}</p><p class='meta'>Griffier leest rechtspraak zoals een financiële krant dat doet: welke uitspraak raakt geld, bedrijven, markten of overheidsbeleid? Denk aan grote bedragen, bekende of grote organisaties, en uitspraken die duidelijk maken hoe een rechter een lastige rechtsvraag beantwoordt. Gewone zaken zonder dat economische gewicht blijven buiten beeld. Er wordt gekeken naar civiele zaken, bestuursrecht (waaronder belasting) en strafrecht.</p>{li or '<p>Nog geen berichten.</p>'}",noindex,"/"))
 col=f"<h1>Colofon</h1><h2>Wat voor nieuws is dit?</h2><p>Griffier is een nieuwssite met een financieel-economisch karakter. Uit de uitspraken die de rechtspraak publiceert, kiest een geautomatiseerde selectie de zaken die een lezer van een financiële krant zouden interesseren: zaken met grote geldbedragen, bekende of grote bedrijven en instellingen, gevolgen voor markten of sectoren, of een duidelijke lijn die voor veel partijen van belang is. Deze selectie kijkt naar civiel recht, bestuursrecht (waaronder belasting- en toezichtzaken) en strafrecht. Het Hof van Justitie van de EU volgt later. Daarnaast brengt Griffier een selectie besluiten van de Autoriteit Consument & Markt (ACM), zoals boetes, fusietoezicht en tarieven. Dat zijn besluiten van een toezichthouder, geen rechterlijke uitspraken; bezwaar en beroep zijn meestal mogelijk. Zaken zonder dat economische gewicht worden niet gebracht, ook niet als ze voor de betrokkenen ingrijpend zijn. In strafzaken waarin een natuurlijke persoon verdachte is, plaatst Griffier niets. Dat een zaak ontbreekt zegt dus niets over het belang ervan.</p><h2>Verantwoordelijkheid</h2><p><strong>Verantwoordelijke:</strong> {e(S['verantwoordelijke']) or 'nog niet ingevuld'}<br><strong>Contact:</strong> {e(S['contact']) or 'nog niet ingevuld'}</p><p>Berichten worden automatisch gemaakt uit uitspraken die zijn gepubliceerd op rechtspraak.nl en uit uitspraken van het Hof van Justitie van de EU, en voor ACM-berichten uit publicaties op acm.nl. Elk bericht gaat door geautomatiseerde controles op bedragen, data, namen en herleidbaarheid. Er is geen redactionele controle vooraf. Berichten over zaken waarin natuurlijke personen voorkomen zijn beperkt tot een beknopte weergave zonder duiding.</p><p>Uitspraken zijn de officiele bron. Een bericht is geen juridisch advies.</p>"
 w("colofon/index.html",page("Colofon",col,noindex,"/colofon/"))
 mel=f"<h1>Fout of verzoek melden</h1><p>Zie je een fout, wil je een correctie of verwijdering van een bericht? Mail naar <strong>{e(S['contact']) or 'nog niet ingevuld'}</strong> met de link naar het bericht en wat er moet veranderen. Een bericht waarover een serieuze melding binnenkomt, wordt direct offline gehaald in afwachting van beoordeling.</p>"

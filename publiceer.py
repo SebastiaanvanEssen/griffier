@@ -69,7 +69,7 @@ uitspraakdatum: {s['uitspraakdatum']}
 bron_gepubliceerd: {s['issued'] or s['uitspraakdatum']}
 bron_url: {burl if ecli.startswith('ACM:') else 'https://uitspraken.rechtspraak.nl/details?id='+ecli}
 gepubliceerd_op: {vandaag}
-{'backfill: true'+chr(10) if c.get('backfill')=='true' else ''}variant: {c['variant']}
+{'backfill: true'+chr(10) if c.get('backfill')=='true' else ''}{'prioriteit: '+c['prioriteit']+chr(10) if c.get('prioriteit') in ('1','2','3','4','5') else ''}variant: {c['variant']}
 rechtsgebied: {rg}
 status: gepubliceerd
 samenvatting: {eerste[:200]}

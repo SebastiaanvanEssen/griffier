@@ -9,6 +9,7 @@ bron_url: https://uitspraken.rechtspraak.nl/details?id=ECLI:NL:RVS:2026:7489
 gepubliceerd_op: 2026-12-16
 variant: A
 rechtsgebied: bestuur
+prioriteit: 3
 status: gepubliceerd
 samenvatting: De minister hoeft niet op te treden tegen de Nationale Apotheek, die geneesmiddelen via internet verstrekt.
 ---

@@ -9,6 +9,7 @@ bron_url: https://www.acm.nl/nl/publicaties/acm-supermarktprijzen-nederland-ster
 gepubliceerd_op: 2026-12-19
 variant: B
 rechtsgebied: toezicht
+prioriteit: 5
 status: gepubliceerd
 samenvatting: Supermarktprijzen in Nederland zijn tussen 2021 en 2025 sterker gestegen (+33,8%) dan in Duitsland, België en Frankrijk, blijkt uit een marktonderzoek van de Autoriteit Consument & Markt (ACM).
 ---
