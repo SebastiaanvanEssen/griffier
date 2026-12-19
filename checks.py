@@ -40,7 +40,10 @@ def main(a,s):
         if not fm.get(k): F.append(f"ontbrekend veld: {k}")
     if not src: F.append(f"brontekst voor {fm.get('ecli')} niet aangeleverd"); return F
     src=src[0]; T=src["tekst"]; TN=nrm(T)
-    if fm.get("ecli","") not in fm.get("bron_url",""): F.append("bron_url bevat de ECLI niet")
+    ident=fm.get("ecli","")
+    if ident.startswith("ACM:"):
+        if not re.fullmatch(r"https://www\.acm\.nl/nl/publicaties/[a-z0-9-]+",fm.get("bron_url","")) or fm["bron_url"].rsplit("/",1)[1]!=ident[4:]: F.append("bron_url hoort niet bij de ACM-publicatie")
+    elif ident not in fm.get("bron_url",""): F.append("bron_url bevat de ECLI niet")
     if fm.get("variant") not in("A","B"): F.append("variant moet A of B zijn")
     sd=src["uitspraakdatum"]
     try:
