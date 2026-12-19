@@ -61,5 +61,14 @@
   "auteur": "G.Lanting",
   "licentie": "CC BY 4.0",
   "bron": "https://commons.wikimedia.org/wiki/File:Gerechtsgebouw_Breda_DSCF4758.jpg"
+ },
+ "Gerechtshof Amsterdam": {
+  "bestand": "gerechtshof-amsterdam.jpg",
+  "alt": "Gravure van de gevleugelde Justitia met zwaard en weegschaal",
+  "label": "Historische gravure",
+  "auteur": "Hans Sebald Beham, Rechtvaardigheid (Justitia), 1539, Rijksmuseum",
+  "licentie": "Publiek domein",
+  "contain": true,
+  "bron": "https://www.rijksmuseum.nl/nl/collectie/object/RP-P-OB-10.846--eb86a89c7d9319534e7d5c55c0bcb901"
  }
 }

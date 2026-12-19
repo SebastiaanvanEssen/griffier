@@ -32,7 +32,7 @@ footer{margin-top:3.5rem;border-top:3px double var(--rule);padding-top:1rem;font
 .hero>svg{position:absolute;inset:0;width:100%;height:100%}
 .herotxt{position:absolute;left:1.2rem;top:1.1rem;display:flex;gap:.8rem;align-items:center;color:#fff;font:700 .78rem/1.35 system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase}
 .herotxt small{font-weight:500;letter-spacing:.06em;text-transform:none;font-size:.9rem;opacity:.85}
-.foto{margin:0 0 1.4rem}.foto img{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:10px;display:block}.credit{font:.72rem system-ui,sans-serif;color:var(--muted);margin-top:.3rem}
+.foto{margin:0 0 1.4rem}.foto img{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:10px;display:block}.foto.contain img{object-fit:contain;background:#f4efd2}.credit{font:.72rem system-ui,sans-serif;color:var(--muted);margin-top:.3rem}
 main li{display:flex;gap:.9rem;align-items:flex-start}
 .thumb{flex:none;width:2.6rem;height:2.6rem;border-radius:8px;background:var(--navy);display:flex;align-items:center;justify-content:center;margin-top:.15rem}
 @media(max-width:34rem){body{font-size:17px}.tag{display:none}h1{font-size:1.65rem}.word{font-size:1.7rem}}"""
@@ -80,8 +80,8 @@ def bars(slug):
 def hero(fm):
     g=fm.get("rechtsgebied","civiel"); foto=BEELDEN.get(fm["instantie"])
     if foto:
-        c=f'<figcaption class="credit">Foto: {e(foto["auteur"])}, <a href="{e(foto["bron"])}" rel="noopener">{e(foto["licentie"])}</a></figcaption>'
-        return f'<figure class="foto"><img src="/beeld/{e(foto["bestand"])}" alt="{e(foto["alt"])}">{c}</figure>'
+        c=f'<figcaption class="credit">{e(foto.get("label","Foto"))}: {e(foto["auteur"])}, <a href="{e(foto["bron"])}" rel="noopener">{e(foto["licentie"])}</a></figcaption>'
+        return f'<figure class="foto{" contain" if foto.get("contain") else ""}"><img src="/beeld/{e(foto["bestand"])}" alt="{e(foto["alt"])}">{c}</figure>'
     return f'<div class="hero"><svg viewBox="0 0 760 190" preserveAspectRatio="xMidYMax slice" aria-hidden="true">{bars(fm["slug"])}<rect x="0" y="186" width="760" height="4" fill="var(--brass)"/></svg><div class="herotxt">{icon(g,34)}<span>{GEBIED.get(g,"")}<br><small>{e(fm["instantie"])}</small></span></div></div>'
 def thumb(fm):
     g=fm.get("rechtsgebied","civiel"); return f'<span class="thumb">{icon(g,24)}</span>'
