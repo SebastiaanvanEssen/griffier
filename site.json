@@ -2,7 +2,7 @@
   "naam": "Griffier",
   "domein": "https://griffier.eu",
   "publiek": true,
-  "colofon_ingevuld": false,
+  "colofon_ingevuld": true,
   "verantwoordelijke": "Sebastiaan van Essen",
   "contact": "sebastiaan@irealize.nl",
   "omschrijving": "Financieel-economisch rechtspraaknieuws: geautomatiseerde berichten over uitspraken in civiel recht, bestuursrecht en strafrecht, met link naar de bron."
