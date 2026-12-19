@@ -61,4 +61,7 @@ samenvatting: {eerste[:200]}
         print("AFGEKEURD:"); [print(" -",x) for x in F]; return 1
     open(f"{R}/content/{sl}.md","w",encoding="utf8").write(fm+tekst+"\n"); json.dump([s],open(f"{R}/bronnen/{sl}.json","w",encoding="utf8"),ensure_ascii=False)
     print(f"OK: {sl} gepubliceerd in content/ (nog committen en pushen)"); return 0
-if __name__=="__main__": sys.exit(main(sys.argv[1]))
+if __name__=="__main__":
+    if sys.argv[1]=="--bron":
+        x=bron(sys.argv[2]); print(f"ECLI: {x['ecli']}\nInstantie: {x['instantie']}\nUitspraakdatum: {x['uitspraakdatum']}\nGepubliceerd door de rechtbank: {x['issued']}\nWoorden: {len(x['tekst'].split())}\n\n{x['tekst']}"); sys.exit(0)
+    sys.exit(main(sys.argv[1]))
