@@ -6,11 +6,33 @@ Beveiliging: publiceren (indexeerbaar) kan pas als site.json colofon_ingevuld=tr
 import json,html,re,os,sys,shutil,datetime as dt,glob
 R=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,R); S=json.load(open(f"{R}/site.json",encoding="utf8"))
 D=f"{R}/dist"; e=html.escape
-CSS="body{font:18px/1.6 Georgia,serif;max-width:42rem;margin:2rem auto;padding:0 1rem;color:#1a1a1a}h1,h2{line-height:1.2}a{color:#0a4a8a}.meta{color:#555;font:14px system-ui}.label{display:inline-block;background:#eef;border:1px solid #99c;border-radius:4px;padding:.1rem .5rem;font:13px system-ui}table{border-collapse:collapse}td,th{border:1px solid #ccc;padding:.3rem .6rem;font:14px system-ui}footer{margin-top:3rem;border-top:1px solid #ccc;padding-top:1rem;font:14px system-ui;color:#555}"
+LOGO='<svg class="mark" viewBox="0 0 40 40" width="40" height="40" role="img" aria-label="Griffier"><rect width="40" height="40" rx="9" fill="var(--navy)"/><rect x="9" y="19" width="5" height="12" rx="1" fill="#fff"/><rect x="17.5" y="14" width="5" height="17" rx="1" fill="#fff"/><rect x="26" y="8" width="5" height="23" rx="1" fill="#fff"/><rect x="7" y="33" width="26" height="2.2" rx="1.1" fill="var(--brass)"/></svg>'
+FAV="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='9' fill='%230c2d48'/%3E%3Crect x='9' y='19' width='5' height='12' rx='1' fill='%23fff'/%3E%3Crect x='17.5' y='14' width='5' height='17' rx='1' fill='%23fff'/%3E%3Crect x='26' y='8' width='5' height='23' rx='1' fill='%23fff'/%3E%3Crect x='7' y='33' width='26' height='2.2' rx='1.1' fill='%23b8893b'/%3E%3C/svg%3E"
+CSS=""":root{--paper:#faf8f3;--ink:#1b1b1b;--muted:#5d5a52;--rule:#d9d3c4;--navy:#0c2d48;--brass:#b8893b;--link:#0c4a7a;--chip:#efe9d8}
+@media(prefers-color-scheme:dark){:root{--paper:#14181d;--ink:#ece8de;--muted:#a39e90;--rule:#2d333b;--navy:#274f73;--brass:#d2a553;--link:#8fbbe0;--chip:#232a32}}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{background:var(--paper);color:var(--ink);font:18px/1.65 "Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;max-width:44rem;margin:0 auto;padding:0 1.25rem 2rem}
+header{display:flex;align-items:center;gap:.8rem;padding:1.6rem 0 1.1rem;border-bottom:3px double var(--rule);margin-bottom:2rem}
+header a{text-decoration:none;color:var(--ink);display:flex;align-items:center;gap:.7rem}
+.mark{flex:none}
+.word{font:700 2rem/1 "Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;letter-spacing:.01em;color:var(--ink)}
+.tag{font:600 .68rem/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-left:auto;text-align:right}
+h1,h2{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;line-height:1.2;color:var(--ink)}
+h1{font-size:2rem;margin:.4rem 0 1rem;letter-spacing:-.01em}
+h2{font-size:1.15rem;margin:2.4rem 0 .6rem;padding-bottom:.35rem;border-bottom:1px solid var(--rule);color:var(--navy);text-transform:uppercase;letter-spacing:.08em;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-weight:700;font-size:.85rem}
+@media(prefers-color-scheme:dark){h2{color:var(--brass)}}
+a{color:var(--link);text-underline-offset:.18em}
+main ul{list-style:none;padding:0;margin:0}main li{padding:.7rem 0;border-bottom:1px solid var(--rule)}main li a{font-size:1.08rem;font-weight:600;text-decoration:none;color:var(--ink)}main li a:hover{color:var(--link);text-decoration:underline}
+main li .meta{display:block;margin-top:.15rem}
+.meta{color:var(--muted);font:.82rem/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+.label{display:inline-block;background:var(--chip);border-left:3px solid var(--brass);padding:.15rem .6rem;font:600 .72rem system-ui,sans-serif;letter-spacing:.04em;color:var(--muted)}
+table{border-collapse:collapse;width:100%}td,th{border:1px solid var(--rule);padding:.35rem .6rem;font:14px system-ui,sans-serif;text-align:left}
+footer{margin-top:3.5rem;border-top:3px double var(--rule);padding-top:1rem;font:.82rem/1.6 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--muted)}
+@media(max-width:34rem){body{font-size:17px}.tag{display:none}h1{font-size:1.65rem}.word{font-size:1.7rem}}"""
 def page(titel,body,noindex,canon="",desc=""):
     robots='<meta name="robots" content="noindex,nofollow">' if noindex else ""
     c=f'<link rel="canonical" href="{S["domein"]}{canon}">' if canon and not noindex else ""
-    return f'''<!doctype html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{e(titel)} | {S["naam"]}</title><meta name="description" content="{e(desc or S["omschrijving"])}">{robots}{c}<link rel="alternate" type="application/rss+xml" href="/rss.xml"><style>{CSS}</style></head><body><header><a href="/"><strong>{S["naam"]}</strong></a> <span class="meta">uitspraken, automatisch verslagen</span></header><main>{body}</main><footer><a href="/colofon/">Colofon</a> · <a href="/melden/">Fout of verzoek melden</a> · <a href="/rss.xml">RSS</a><br>Alle berichten op deze site zijn automatisch gemaakt uit openbare uitspraken en kunnen fouten bevatten. De uitspraak zelf is leidend.</footer></body></html>'''
+    return f'''<!doctype html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{e(titel)} | {S["naam"]}</title><meta name="description" content="{e(desc or S["omschrijving"])}">{robots}{c}<meta name="color-scheme" content="light dark"><link rel="icon" href="{FAV}"><link rel="alternate" type="application/rss+xml" href="/rss.xml"><style>{CSS}</style></head><body><header><a href="/" aria-label="{S["naam"]}, naar de voorpagina">{LOGO}<span class="word">{S["naam"]}</span></a><span class="tag">Rechtspraak met<br>een financiële blik</span></header><main>{body}</main><footer><a href="/colofon/">Colofon</a> · <a href="/melden/">Fout of verzoek melden</a> · <a href="/rss.xml">RSS</a><br>Alle berichten op deze site zijn automatisch gemaakt uit openbare uitspraken en kunnen fouten bevatten. De uitspraak zelf is leidend.</footer></body></html>'''
 def md(t):
     out=[];tab=[]
     def flush():
