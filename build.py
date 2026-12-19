@@ -32,14 +32,20 @@ footer{margin-top:3.5rem;border-top:3px double var(--rule);padding-top:1rem;font
 .hero>svg{position:absolute;inset:0;width:100%;height:100%}
 .herotxt{position:absolute;left:1.2rem;top:1.1rem;display:flex;gap:.8rem;align-items:center;color:#fff;font:700 .78rem/1.35 system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase}
 .herotxt small{font-weight:500;letter-spacing:.06em;text-transform:none;font-size:.9rem;opacity:.85}
-.foto{margin:0 0 1.4rem}.foto img{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:10px;display:block}.foto.contain img{object-fit:contain;background:#f4efd2}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.cover{margin:0 0 2.2rem}.cover .hero,.cover .foto{margin:0 0 .4rem}.coverimg{display:block}h2.covertitel{font:700 1.7rem/1.2 "Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;text-transform:none;letter-spacing:-.01em;border:0;padding:0;margin:.3rem 0 .5rem;color:var(--ink)}h2.covertitel a{color:var(--ink);text-decoration:none}h2.covertitel a:hover{text-decoration:underline}.coverintro{margin:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.credit{font:.72rem system-ui,sans-serif;color:var(--muted);margin-top:.3rem}
+.foto{margin:0 0 1.4rem}.foto img{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:10px;display:block}.foto.contain img{object-fit:contain;background:#f4efd2}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.cats{display:flex;flex-wrap:wrap;gap:.5rem;margin:-.9rem 0 1.8rem}.cats a{font:600 .8rem system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:.04em;text-decoration:none;color:var(--ink);background:var(--chip);border:1px solid var(--rule);border-radius:999px;padding:.3rem .9rem}.cats a:hover{border-color:var(--brass);color:var(--link)}.catlink{font:600 .72rem system-ui,sans-serif;margin-left:.5rem}.cover{margin:0 0 2.2rem}.cover .hero,.cover .foto{margin:0 0 .4rem}.coverimg{display:block}h2.covertitel{font:700 1.7rem/1.2 "Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;text-transform:none;letter-spacing:-.01em;border:0;padding:0;margin:.3rem 0 .5rem;color:var(--ink)}h2.covertitel a{color:var(--ink);text-decoration:none}h2.covertitel a:hover{text-decoration:underline}.coverintro{margin:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.credit{font:.72rem system-ui,sans-serif;color:var(--muted);margin-top:.3rem}
 main li{display:flex;gap:.9rem;align-items:flex-start}
 .thumb{flex:none;width:2.6rem;height:2.6rem;border-radius:8px;background:var(--navy);display:flex;align-items:center;justify-content:center;margin-top:.15rem}
 @media(max-width:34rem){body{font-size:17px}.tag{display:none}h1{font-size:1.65rem}.word{font-size:1.7rem}}"""
+CATS=[("civiel","civiel","Civiel recht"),("bestuursrecht","bestuur","Bestuursrecht"),("strafrecht","straf","Strafrecht")]
+NAV='<nav class="cats" aria-label="Rubrieken"><a href="/">Alles</a>'+"".join(f'<a href="/{s}/">{n}</a>' for s,_,n in CATS)+'</nav>'
+def categorie(fm):
+    g=fm.get("rechtsgebied","civiel"); return "bestuur" if g=="toezicht" else g
+def catlink(fm):
+    g=categorie(fm); s,_,n=next(c for c in CATS if c[1]==g); return f'<a class="catlink" href="/{s}/">{n}</a>'
 def page(titel,body,noindex,canon="",desc=""):
     robots='<meta name="robots" content="noindex,nofollow">' if noindex else ""
     c=f'<link rel="canonical" href="{S["domein"]}{canon}">' if canon and not noindex else ""
-    return f'''<!doctype html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{e(titel)} | {S["naam"]}</title><meta name="description" content="{e(desc or S["omschrijving"])}">{robots}{c}<meta name="color-scheme" content="light dark"><link rel="icon" href="{FAV}"><link rel="alternate" type="application/rss+xml" href="/rss.xml"><style>{CSS}</style></head><body><header><a href="/" aria-label="{S["naam"]}, naar de voorpagina">{LOGO}<span class="word">{S["naam"]}</span></a><span class="tag">Rechtspraak met<br>een financiële blik</span></header><main>{body}</main><footer><a href="/colofon/">Colofon</a> · <a href="/melden/">Fout of verzoek melden</a> · <a href="/rss.xml">RSS</a><br>Alle berichten op deze site zijn automatisch gemaakt uit openbare uitspraken en besluiten en kunnen fouten bevatten. De uitspraak of het besluit zelf is leidend.</footer></body></html>'''
+    return f'''<!doctype html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{e(titel)} | {S["naam"]}</title><meta name="description" content="{e(desc or S["omschrijving"])}">{robots}{c}<meta name="color-scheme" content="light dark"><link rel="icon" href="{FAV}"><link rel="alternate" type="application/rss+xml" href="/rss.xml"><style>{CSS}</style></head><body><header><a href="/" aria-label="{S["naam"]}, naar de voorpagina">{LOGO}<span class="word">{S["naam"]}</span></a><span class="tag">Rechtspraak met<br>een financiële blik</span></header>{NAV}<main>{body}</main><footer><a href="/colofon/">Colofon</a> · <a href="/melden/">Fout of verzoek melden</a> · <a href="/rss.xml">RSS</a><br>Alle berichten op deze site zijn automatisch gemaakt uit openbare uitspraken en besluiten en kunnen fouten bevatten. De uitspraak of het besluit zelf is leidend.</footer></body></html>'''
 def md(t):
     out=[];tab=[]
     def flush():
@@ -112,7 +118,7 @@ for fm,b in arts:
     acm=fm["ecli"].startswith("ACM:")
     metaregel=f'{e(fm["instantie"])} · publicatie {nl(fm["bron_gepubliceerd"])} · bericht op Griffier {nl(fm["gepubliceerd_op"])}' if acm else f'{e(fm["instantie"])} · uitspraak {nl(fm["uitspraakdatum"])} · gepubliceerd door de rechtbank {nl(fm["bron_gepubliceerd"])} · bericht op Griffier {nl(fm["gepubliceerd_op"])}'
     bronlabel="ACM-publicatie (besluit van de toezichthouder, geen rechterlijke uitspraak; bezwaar of beroep kan mogelijk zijn)" if acm else fm["ecli"]
-    body=f'<p class="meta">{metaregel}</p>{hero(fm)}<h1>{e(fm["titel"])}</h1><p><span class="label">Automatisch gemaakt{" · beknopte weergave" if var=="A" else ""}</span></p>{md(b)}<p>Bron: <a href="{e(fm["bron_url"])}" rel="noopener">{e(bronlabel if not acm else "acm.nl")}</a>{" — "+e(bronlabel) if acm else ""}</p>'
+    body=f'<p class="meta">{metaregel}</p>{hero(fm)}<h1>{e(fm["titel"])}</h1><p><span class="label">Automatisch gemaakt{" · beknopte weergave" if var=="A" else ""}</span>{catlink(fm)}</p>{md(b)}<p>Bron: <a href="{e(fm["bron_url"])}" rel="noopener">{e(bronlabel if not acm else "acm.nl")}</a>{" — "+e(bronlabel) if acm else ""}</p>'
     w(f"{slug}/index.html",page(fm["titel"],body,noindex,f"/{slug}/",fm.get("samenvatting","")))
 def kies_uitgelicht(arts):
     """Meest recente nieuws (laatste publicatiedatum van de bron); bij meerdere gegadigden telt de prioriteit (1-5, door de gatekeeper-schrijver gezet), daarna de uitspraakdatum."""
@@ -133,14 +139,21 @@ def _item(f): return f'<li>{thumb(f)}<div><a href="/{e(f["slug"])}/">{e(f["titel
 def maandkop(d):
     try: y,m,_=d.split("-"); return f"{MAANDEN[int(m)-1].capitalize()} {y}"
     except Exception: return "Onbekende datum"
-li="";_kop=None;_open=False
-for f,_ in arts:
-    k=maandkop(f["uitspraakdatum"])
-    if k!=_kop:
-        if _open: li+="</ul>"
-        li+=f"<h2>{e(k)}</h2><ul>";_kop=k;_open=True
-    li+=_item(f)
-if _open: li+="</ul>"
+def maandlijst(items):
+    li="";_kop=None;_open=False
+    for f,_ in items:
+        k=maandkop(f["uitspraakdatum"])
+        if k!=_kop:
+            if _open: li+="</ul>"
+            li+=f"<h2>{e(k)}</h2><ul>";_kop=k;_open=True
+        li+=_item(f)
+    if _open: li+="</ul>"
+    return li
+li=maandlijst(arts)
+for s,g,n in CATS:
+    sub=[x for x in arts if categorie(x[0])==g]
+    txt={"civiel":"Civiele uitspraken: geschillen tussen bedrijven, werkgevers, banken en andere partijen, waaronder ondernemingsrecht, arbeidsrecht en aanbesteding.","bestuur":"Bestuursrecht: uitspraken over belasting, overheidsbesluiten en bestuursrechtelijke zaken, plus besluiten van de toezichthouder ACM (geen rechterlijke uitspraken).","straf":"Strafrecht: uitspraken in strafzaken. Zaken waarin een natuurlijke persoon verdachte is, plaatst Griffier niet."}[g]
+    w(f"{s}/index.html",page(n,f"<h1>{n}</h1><p class='meta'>{txt}</p>{maandlijst(sub) or '<p>Nog geen berichten in deze rubriek.</p>'}",noindex,f"/{s}/",txt))
 w("index.html",page("Uitspraken",f"{cover(arts)}<h1 class='sr'>Griffier: financieel-economisch rechtspraaknieuws</h1>{li or '<p>Nog geen berichten.</p>'}",noindex,"/"))
 col=f"<h1>Colofon</h1><h2>Wat voor nieuws is dit?</h2><p>Griffier is een nieuwssite met een financieel-economisch karakter. Uit de uitspraken die de rechtspraak publiceert, kiest een geautomatiseerde selectie de zaken die een lezer van een financiële krant zouden interesseren: zaken met grote geldbedragen, bekende of grote bedrijven en instellingen, gevolgen voor markten of sectoren, of een duidelijke lijn die voor veel partijen van belang is. Deze selectie kijkt naar civiel recht, bestuursrecht (waaronder belasting- en toezichtzaken) en strafrecht. Het Hof van Justitie van de EU volgt later. Daarnaast brengt Griffier een selectie besluiten van de Autoriteit Consument & Markt (ACM), zoals boetes, fusietoezicht en tarieven. Dat zijn besluiten van een toezichthouder, geen rechterlijke uitspraken; bezwaar en beroep zijn meestal mogelijk. Zaken zonder dat economische gewicht worden niet gebracht, ook niet als ze voor de betrokkenen ingrijpend zijn. In strafzaken waarin een natuurlijke persoon verdachte is, plaatst Griffier niets. Dat een zaak ontbreekt zegt dus niets over het belang ervan.</p><h2>Verantwoordelijkheid</h2><p><strong>Verantwoordelijke:</strong> {e(S['verantwoordelijke']) or 'nog niet ingevuld'}<br><strong>Contact:</strong> {e(S['contact']) or 'nog niet ingevuld'}</p><p>Berichten worden automatisch gemaakt uit uitspraken die zijn gepubliceerd op rechtspraak.nl en uit uitspraken van het Hof van Justitie van de EU, en voor ACM-berichten uit publicaties op acm.nl. Elk bericht gaat door geautomatiseerde controles op bedragen, data, namen en herleidbaarheid. Er is geen redactionele controle vooraf. Berichten over zaken waarin natuurlijke personen voorkomen zijn beperkt tot een beknopte weergave zonder duiding.</p><p>Uitspraken zijn de officiele bron. Een bericht is geen juridisch advies.</p>"
 w("colofon/index.html",page("Colofon",col,noindex,"/colofon/"))
@@ -150,5 +163,5 @@ items="".join(f'<item><title>{e(f["titel"])}</title><link>{S["domein"]}/{e(f["sl
 w("rss.xml",f'<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>{S["naam"]}</title><link>{S["domein"]}</link><description>{e(S["omschrijving"])}</description>{items}</channel></rss>')
 w("robots.txt","User-agent: *\nDisallow: /\n" if noindex else f"User-agent: *\nAllow: /\nSitemap: {S['domein']}/sitemap.xml\n")
 urls="".join(f'<url><loc>{S["domein"]}/{e(f["slug"])}/</loc><lastmod>{f["gepubliceerd_op"]}</lastmod></url>' for f,_ in arts)
-w("sitemap.xml",f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>{S["domein"]}/</loc></url>{urls}</urlset>')
+w("sitemap.xml",f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>{S["domein"]}/</loc></url>{"".join(f'<url><loc>{S["domein"]}/{s}/</loc></url>' for s,_,_ in CATS)}{urls}</urlset>')
 print(f"{len(arts)} berichten; indexeerbaar={'nee (colofon niet ingevuld of publiek=false)' if noindex else 'ja'}")
