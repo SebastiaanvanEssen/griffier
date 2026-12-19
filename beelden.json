@@ -1,0 +1,23 @@
+{
+ "Hoge Raad": {
+  "bestand": "hoge-raad.jpg",
+  "alt": "Voorgevel van het gebouw van de Hoge Raad in Den Haag, met standbeelden voor de glazen gevel",
+  "auteur": "Bas Kijzers / Rijksvastgoedbedrijf",
+  "licentie": "CC0",
+  "bron": "https://commons.wikimedia.org/wiki/File:Supreme_Court_of_the_Netherlands,_The_Hague_06.jpg"
+ },
+ "Raad van State": {
+  "bestand": "raad-van-state.jpg",
+  "alt": "Voorgevel van het pand van de Raad van State aan de Kneuterdijk 22 in Den Haag",
+  "auteur": "Tukka",
+  "licentie": "CC BY-SA 4.0",
+  "bron": "https://commons.wikimedia.org/wiki/File:Kneuterdijk_22_Raad_van_State_The_Hague_2020.jpg"
+ },
+ "Rechtbank Oost-Brabant": {
+  "bestand": "paleis-van-justitie-den-bosch.jpg",
+  "alt": "Het Paleis van Justitie in 's-Hertogenbosch, gezien vanaf het plein",
+  "auteur": "Cro-Cop (Wikipedia)",
+  "licentie": "CC BY-SA 3.0",
+  "bron": "https://commons.wikimedia.org/wiki/File:%27s-Hertogenbosch_-_Paleis_van_Justitie.jpg"
+ }
+}
