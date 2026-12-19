@@ -53,7 +53,7 @@ for p in sorted(glob.glob(f"{R}/content/*.md")):
     except Exception as _e: _f=[f"poort kon niet draaien: {_e}"]
     if _f: print(f"GEBLOKKEERD door poort: {os.path.basename(p)}: {'; '.join(_f)[:200]}"); continue
     arts.append((fm,b))
-arts.sort(key=lambda x:(x[0]["bron_gepubliceerd"],x[0]["uitspraakdatum"]),reverse=True)
+arts.sort(key=lambda x:(x[0]["uitspraakdatum"],x[0]["bron_gepubliceerd"]),reverse=True)
 for fm,b in arts:
     slug=fm["slug"]; var=fm["variant"]
     body=f'<p class="meta">{e(fm["instantie"])} · uitspraak {nl(fm["uitspraakdatum"])} · gepubliceerd door de rechtbank {nl(fm["bron_gepubliceerd"])} · bericht op Griffier {nl(fm["gepubliceerd_op"])}</p><h1>{e(fm["titel"])}</h1><p><span class="label">Automatisch gemaakt{" · beknopte weergave" if var=="A" else ""}</span></p>{md(b)}<p>Bron: <a href="{e(fm["bron_url"])}" rel="noopener">{e(fm["ecli"])}</a></p>'
