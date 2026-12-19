@@ -58,8 +58,19 @@ for fm,b in arts:
     slug=fm["slug"]; var=fm["variant"]
     body=f'<p class="meta">{e(fm["instantie"])} · uitspraak {nl(fm["uitspraakdatum"])} · gepubliceerd door de rechtbank {nl(fm["bron_gepubliceerd"])} · bericht op Griffier {nl(fm["gepubliceerd_op"])}</p><h1>{e(fm["titel"])}</h1><p><span class="label">Automatisch gemaakt{" · beknopte weergave" if var=="A" else ""}</span></p>{md(b)}<p>Bron: <a href="{e(fm["bron_url"])}" rel="noopener">{e(fm["ecli"])}</a></p>'
     w(f"{slug}/index.html",page(fm["titel"],body,noindex,f"/{slug}/",fm.get("samenvatting","")))
-li="".join(f'<li><a href="/{e(f["slug"])}/">{e(f["titel"])}</a> <span class="meta">uitspraak {nl(f["uitspraakdatum"])} · {e(f["instantie"])}</span></li>' for f,_ in arts)
-w("index.html",page("Uitspraken",f"<h1>Uitspraken</h1><p>{e(S['omschrijving'])}</p><ul>{li or '<li>Nog geen berichten.</li>'}</ul>",noindex,"/"))
+def _item(f): return f'<li><a href="/{e(f["slug"])}/">{e(f["titel"])}</a> <span class="meta">uitspraak {nl(f["uitspraakdatum"])} · {e(f["instantie"])}</span></li>'
+def maandkop(d):
+    try: y,m,_=d.split("-"); return f"{MAANDEN[int(m)-1].capitalize()} {y}"
+    except Exception: return "Onbekende datum"
+li="";_kop=None;_open=False
+for f,_ in arts:
+    k=maandkop(f["uitspraakdatum"])
+    if k!=_kop:
+        if _open: li+="</ul>"
+        li+=f"<h2>{e(k)}</h2><ul>";_kop=k;_open=True
+    li+=_item(f)
+if _open: li+="</ul>"
+w("index.html",page("Uitspraken",f"<h1>Uitspraken</h1><p>{e(S['omschrijving'])}</p>{li or '<p>Nog geen berichten.</p>'}",noindex,"/"))
 col=f"<h1>Colofon</h1><p><strong>Verantwoordelijke:</strong> {e(S['verantwoordelijke']) or 'nog niet ingevuld'}<br><strong>Contact:</strong> {e(S['contact']) or 'nog niet ingevuld'}</p><p>Berichten worden automatisch gemaakt uit uitspraken die zijn gepubliceerd op rechtspraak.nl en uit uitspraken van het Hof van Justitie van de EU. Elk bericht gaat door geautomatiseerde controles op bedragen, data, namen en herleidbaarheid. Er is geen redactionele controle vooraf. Berichten over zaken waarin natuurlijke personen voorkomen zijn beperkt tot een beknopte weergave zonder duiding.</p><p>Uitspraken zijn de officiele bron. Een bericht is geen juridisch advies.</p>"
 w("colofon/index.html",page("Colofon",col,noindex,"/colofon/"))
 mel=f"<h1>Fout of verzoek melden</h1><p>Zie je een fout, wil je een correctie of verwijdering van een bericht? Mail naar <strong>{e(S['contact']) or 'nog niet ingevuld'}</strong> met de link naar het bericht en wat er moet veranderen. Een bericht waarover een serieuze melding binnenkomt, wordt direct offline gehaald in afwachting van beoordeling.</p>"
