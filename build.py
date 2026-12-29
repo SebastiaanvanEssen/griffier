@@ -149,12 +149,32 @@ def maandlijst(items):
         li+=_item(f)
     if _open: li+="</ul>"
     return li
-li=maandlijst(arts)
+PERPAGINA=int(S.get("per_pagina",20)) if str(S.get("per_pagina",20)).isdigit() and int(S.get("per_pagina",20))>0 else 20
+PAGINAS=[]
+def pager(base,n,totaal):
+    if totaal<=1: return ""
+    def u(i): return base if i==1 else f"{base}pagina/{i}/"
+    a=[]
+    if n>1: a.append(f'<a rel="prev" href="{u(n-1)}">&larr; Nieuwere berichten</a>')
+    for i in range(1,totaal+1): a.append(f'<strong aria-current="page">{i}</strong>' if i==n else f'<a href="{u(i)}">{i}</a>')
+    if n<totaal: a.append(f'<a rel="next" href="{u(n+1)}">Oudere berichten &rarr;</a>')
+    return '<nav class="pager" aria-label="Paginering" style="display:flex;flex-wrap:wrap;gap:.8em;margin:1.5em 0">'+" ".join(a)+'</nav>'
+def pagineer(titel,base,items,voor,leeg,desc="",na=""):
+    """Schrijft pagina 1 op base en vervolgpagina's op base+pagina/N/; voor/na alleen op pagina 1 resp. koptekst."""
+    totaal=max(1,-(-len(items)//PERPAGINA))
+    for n in range(1,totaal+1):
+        sl=items[(n-1)*PERPAGINA:n*PERPAGINA]
+        lijst=maandlijst(sl) or leeg
+        kop=voor if n==1 else f"<h1>{e(titel)}</h1><p class='meta'>Pagina {n} van {totaal}</p>"
+        path=base if n==1 else f"{base}pagina/{n}/"
+        t=titel if n==1 else f"{titel}, pagina {n}"
+        w(path.strip("/")+"/index.html" if path!="/" else "index.html",page(t,kop+lijst+pager(base,n,totaal),noindex,path,desc))
+        if n>1: PAGINAS.append(path)
 for s,g,n in CATS:
     sub=[x for x in arts if categorie(x[0])==g]
     txt={"civiel":"Civiele uitspraken: geschillen tussen bedrijven, werkgevers, banken en andere partijen, waaronder ondernemingsrecht, arbeidsrecht en aanbesteding.","bestuur":"Bestuursrecht: uitspraken over belasting, overheidsbesluiten en andere bestuursrechtelijke zaken.","straf":"Strafrecht: uitspraken in strafzaken. Zaken waarin een natuurlijke persoon verdachte is, plaatst Griffier niet.","toezicht":"Besluiten van toezichthouders, zoals de Autoriteit Consument & Markt. Dit zijn geen rechterlijke uitspraken; bezwaar of beroep is meestal mogelijk."}[g]
-    w(f"{s}/index.html",page(n,f"<h1>{n}</h1><p class='meta'>{txt}</p>{maandlijst(sub) or '<p>Nog geen berichten in deze rubriek.</p>'}",noindex,f"/{s}/",txt))
-w("index.html",page("Uitspraken",f"{cover(arts)}<h1 class='sr'>Griffier: financieel-economisch rechtspraaknieuws</h1>{li or '<p>Nog geen berichten.</p>'}",noindex,"/"))
+    pagineer(n,f"/{s}/",sub,f"<h1>{n}</h1><p class='meta'>{txt}</p>","<p>Nog geen berichten in deze rubriek.</p>",txt)
+pagineer("Uitspraken","/",arts,f"{cover(arts)}<h1 class='sr'>Griffier: financieel-economisch rechtspraaknieuws</h1>","<p>Nog geen berichten.</p>")
 col=f"<h1>Colofon</h1><h2>Wat voor nieuws is dit?</h2><p>Griffier is een nieuwssite met een financieel-economisch karakter. Uit de uitspraken die de rechtspraak publiceert, kiest een geautomatiseerde selectie de zaken die een lezer van een financiële krant zouden interesseren: zaken met grote geldbedragen, bekende of grote bedrijven en instellingen, gevolgen voor markten of sectoren, of een duidelijke lijn die voor veel partijen van belang is. Deze selectie kijkt naar civiel recht, bestuursrecht (waaronder belasting- en toezichtzaken) en strafrecht. Daarnaast brengt Griffier een selectie besluiten van de Autoriteit Consument & Markt (ACM), zoals boetes, fusietoezicht en tarieven. Dat zijn besluiten van een toezichthouder, geen rechterlijke uitspraken; bezwaar en beroep zijn meestal mogelijk. Zaken zonder dat economische gewicht worden niet gebracht, ook niet als ze voor de betrokkenen ingrijpend zijn. In strafzaken waarin een natuurlijke persoon verdachte is, plaatst Griffier niets. Dat een zaak ontbreekt zegt dus niets over het belang ervan.</p><h2>Verantwoordelijkheid</h2><p><strong>Verantwoordelijke:</strong> {e(S['verantwoordelijke']) or 'nog niet ingevuld'}<br><strong>Contact:</strong> {e(S['contact']) or 'nog niet ingevuld'}</p><p>Berichten worden automatisch gemaakt uit uitspraken die zijn gepubliceerd op rechtspraak.nl en uit uitspraken van het Hof van Justitie van de EU, en voor ACM-berichten uit publicaties op acm.nl. Elk bericht gaat door geautomatiseerde controles op bedragen, data, namen en herleidbaarheid. Er is geen redactionele controle vooraf. Berichten over zaken waarin natuurlijke personen voorkomen zijn beperkt tot een beknopte weergave zonder duiding.</p><p>Uitspraken zijn de officiele bron. Een bericht is geen juridisch advies.</p>"
 w("colofon/index.html",page("Colofon",col,noindex,"/colofon/"))
 mel=f"<h1>Fout of verzoek melden</h1><p>Zie je een fout, wil je een correctie of verwijdering van een bericht? Mail naar <strong>{e(S['contact']) or 'nog niet ingevuld'}</strong> met de link naar het bericht en wat er moet veranderen. Een bericht waarover een serieuze melding binnenkomt, wordt direct offline gehaald in afwachting van beoordeling.</p>"
@@ -163,5 +183,5 @@ items="".join(f'<item><title>{e(f["titel"])}</title><link>{S["domein"]}/{e(f["sl
 w("rss.xml",f'<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>{S["naam"]}</title><link>{S["domein"]}</link><description>{e(S["omschrijving"])}</description>{items}</channel></rss>')
 w("robots.txt","User-agent: *\nDisallow: /\n" if noindex else f"User-agent: *\nAllow: /\nSitemap: {S['domein']}/sitemap.xml\n")
 urls="".join(f'<url><loc>{S["domein"]}/{e(f["slug"])}/</loc><lastmod>{f["gepubliceerd_op"]}</lastmod></url>' for f,_ in arts)
-w("sitemap.xml",f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>{S["domein"]}/</loc></url>{"".join(f'<url><loc>{S["domein"]}/{s}/</loc></url>' for s,_,_ in CATS)}{urls}</urlset>')
+w("sitemap.xml",f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>{S["domein"]}/</loc></url>{"".join(f'<url><loc>{S["domein"]}/{s}/</loc></url>' for s,_,_ in CATS)}{"".join(f'<url><loc>{S["domein"]}{q}</loc></url>' for q in PAGINAS)}{urls}</urlset>')
 print(f"{len(arts)} berichten; indexeerbaar={'nee (colofon niet ingevuld of publiek=false)' if noindex else 'ja'}")
