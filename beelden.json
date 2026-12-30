@@ -63,13 +63,11 @@
   "bron": "https://commons.wikimedia.org/wiki/File:Gerechtsgebouw_Breda_DSCF4758.jpg"
  },
  "Gerechtshof Amsterdam": {
-  "bestand": "gerechtshof-amsterdam-ijdok.jpg",
-  "alt": "Het Paleis van Justitie aan het IJdok in Amsterdam, een wit gebouw met onregelmatige ramen aan het water",
-  "auteur": "Gertjan van Noord",
-  "licentie": "CC BY-ND 2.0",
-  "bron": "https://www.flickr.com/photos/gertjanvannoord/33648312778/",
-  "contain": true,
-  "achtergrond": "#214283"
+  "bestand": "gerechtshof-amsterdam-paleis.jpg",
+  "alt": "Het Paleis van Justitie aan het IJ in Amsterdam, met het opschrift Paleis van Justitie boven de ingang aan het water",
+  "auteur": "© Raimond Spekking (uitsnede)",
+  "licentie": "CC BY-SA 4.0 (via Wikimedia Commons)",
+  "bron": "https://commons.wikimedia.org/wiki/File:Paleis_van_Justitie,_Amsterdam-9011.jpg"
  },
  "Autoriteit Consument & Markt": {
   "bestand": "acm-zurichtoren.jpg",
