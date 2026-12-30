@@ -87,7 +87,7 @@ def hero(fm,credit=True):
     g=fm.get("rechtsgebied","civiel"); foto=BEELDEN.get(fm["instantie"])
     if foto:
         c=f'<figcaption class="credit">{e(foto.get("label","Foto"))}: {e(foto["auteur"])}, <a href="{e(foto["bron"])}" rel="noopener">{e(foto["licentie"])}</a></figcaption>'
-        return f'<figure class="foto{" contain" if foto.get("contain") else ""}"><img src="/beeld/{e(foto["bestand"])}" alt="{e(foto["alt"])}">{c if credit else ""}</figure>'
+        return f'<figure class="foto{" contain" if foto.get("contain") else ""}"><img src="/beeld/{e(foto["bestand"])}" alt="{e(foto["alt"])}"{(' style="background:'+e(foto["achtergrond"])+'"') if re.fullmatch(r"#[0-9a-fA-F]{6}",foto.get("achtergrond","")) else ""}>{c if credit else ""}</figure>'
     return f'<div class="hero"><svg viewBox="0 0 760 190" preserveAspectRatio="xMidYMax slice" aria-hidden="true">{bars(fm["slug"])}<rect x="0" y="186" width="760" height="4" fill="var(--brass)"/></svg><div class="herotxt">{icon(g,34)}<span>{GEBIED.get(g,"")}<br><small>{e(fm["instantie"])}</small></span></div></div>'
 def credit_line(fm):
     foto=BEELDEN.get(fm["instantie"])
